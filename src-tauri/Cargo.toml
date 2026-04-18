@@ -1,12 +1,12 @@
 [package]
-name = "conductor"
+name = "concerto"
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
 description = "Multi-model AI coding orchestrator"
 
 [lib]
-name = "conductor_lib"
+name = "concerto_lib"
 crate-type = ["lib", "cdylib", "staticlib"]
 
 [build-dependencies]
@@ -32,3 +32,5 @@ async-trait = "0.1"
 futures = "0.3"
 uuid = { version = "1", features = ["v4"] }
 chrono = { version = "0.4", features = ["serde"] }
+dotenvy = "0.15"
+tokio-stream = { version = "0.1", features = ["io-util"] }

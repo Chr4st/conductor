@@ -1,8 +1,8 @@
 {
   "$schema": "https://raw.githubusercontent.com/nicehash/tauri/tauri-v2/crates/tauri-cli/schema.json",
-  "productName": "Conductor",
+  "productName": "Concerto",
   "version": "0.1.0",
-  "identifier": "dev.conductor.orchestrator",
+  "identifier": "dev.concerto.orchestrator",
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:3000",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "Conductor — Multi-Model AI Coding",
+        "title": "Concerto — Multi-Model AI Coding",
         "width": 1400,
         "height": 900,
         "resizable": true,

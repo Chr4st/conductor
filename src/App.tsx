@@ -1,9 +1,20 @@
 import { Component, createSignal } from "solid-js";
 import SplitLayout from "./components/SplitLayout";
 import TaskInput from "./components/TaskInput";
+import RepoPanel from "./components/RepoPanel";
+import GitStatus from "./components/GitStatus";
 
 const App: Component = () => {
-  const [activeSession, setActiveSession] = createSignal<string | null>(null);
+  const [repoPath, setRepoPath] = createSignal<string | null>(null);
+  const [sidebarOpen, setSidebarOpen] = createSignal(false);
+  const [contextFiles, setContextFiles] = createSignal<string[]>([]);
+
+  const handleFileSelect = (path: string) => {
+    setContextFiles((prev) => {
+      if (prev.includes(path)) return prev.filter((p) => p !== path);
+      return [...prev, path];
+    });
+  };
 
   return (
     <div style={{
@@ -22,8 +33,21 @@ const App: Component = () => {
         "min-height": "40px",
       }}>
         <div style={{ display: "flex", "align-items": "center", gap: "8px" }}>
+          <button
+            onClick={() => setSidebarOpen(!sidebarOpen())}
+            style={{
+              background: "none",
+              border: "none",
+              color: "var(--text-secondary)",
+              cursor: "pointer",
+              "font-size": "14px",
+              padding: "2px 4px",
+            }}
+          >
+            {sidebarOpen() ? "<<" : ">>"}
+          </button>
           <span style={{ "font-weight": "700", "font-size": "14px" }}>
-            Conductor
+            Concerto
           </span>
           <span style={{
             "font-size": "11px",
@@ -47,11 +71,29 @@ const App: Component = () => {
         </div>
       </header>
 
-      <main style={{ flex: 1, overflow: "hidden" }}>
-        <SplitLayout />
-      </main>
+      <div style={{ display: "flex", flex: 1, overflow: "hidden" }}>
+        {sidebarOpen() && (
+          <div style={{
+            width: "260px",
+            "min-width": "260px",
+            display: "flex",
+            "flex-direction": "column",
+            overflow: "hidden",
+          }}>
+            <RepoPanel
+              onFileSelect={handleFileSelect}
+              repoPath={repoPath}
+              setRepoPath={setRepoPath}
+            />
+            <GitStatus repoPath={repoPath} />
+          </div>
+        )}
+        <main style={{ flex: 1, overflow: "hidden" }}>
+          <SplitLayout />
+        </main>
+      </div>
 
-      <TaskInput />
+      <TaskInput contextFiles={contextFiles} repoPath={repoPath} />
     </div>
   );
 };

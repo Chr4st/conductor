@@ -1,4 +1,4 @@
-import { Component, createSignal, onMount } from "solid-js";
+import { Component, createSignal, onMount, For } from "solid-js";
 import { invoke } from "@tauri-apps/api/core";
 
 interface ModelEntry {
@@ -6,7 +6,8 @@ interface ModelEntry {
   name: string;
   provider: string;
   role: string;
-  cost: string;
+  available: boolean;
+  cost_per_1k_input: number;
 }
 
 const Dashboard: Component = () => {
@@ -21,6 +22,9 @@ const Dashboard: Component = () => {
       console.error("Failed to list models:", e);
     }
   });
+
+  const costLabel = (m: ModelEntry) =>
+    m.cost_per_1k_input === 0 ? "CLI ($0)" : `$${m.cost_per_1k_input}/1k`;
 
   return (
     <div style={{
@@ -37,29 +41,40 @@ const Dashboard: Component = () => {
         <h3 style={{ "font-size": "12px", "font-weight": "600", "margin-bottom": "8px" }}>
           Models
         </h3>
-        {models().map((m) => (
-          <div style={{
-            display: "flex",
-            "justify-content": "space-between",
-            "align-items": "center",
-            padding: "6px 0",
-            "font-size": "11px",
-            "border-bottom": "1px solid var(--bg-tertiary)",
-          }}>
-            <div>
-              <div style={{ "font-weight": "500" }}>{m.name}</div>
-              <div style={{ color: "var(--text-secondary)", "font-size": "10px" }}>
-                {m.role}
-              </div>
-            </div>
-            <span style={{
-              color: "var(--text-secondary)",
-              "font-size": "10px",
+        <For each={models()}>
+          {(m) => (
+            <div style={{
+              display: "flex",
+              "justify-content": "space-between",
+              "align-items": "center",
+              padding: "6px 0",
+              "font-size": "11px",
+              "border-bottom": "1px solid var(--bg-tertiary)",
             }}>
-              {m.cost}
-            </span>
-          </div>
-        ))}
+              <div style={{ display: "flex", "align-items": "center", gap: "6px" }}>
+                <span style={{
+                  width: "6px",
+                  height: "6px",
+                  "border-radius": "50%",
+                  background: m.available ? "#50fa7b" : "#ff5555",
+                  display: "inline-block",
+                }} />
+                <div>
+                  <div style={{ "font-weight": "500" }}>{m.name}</div>
+                  <div style={{ color: "var(--text-secondary)", "font-size": "10px" }}>
+                    {m.role}
+                  </div>
+                </div>
+              </div>
+              <span style={{
+                color: "var(--text-secondary)",
+                "font-size": "10px",
+              }}>
+                {costLabel(m)}
+              </span>
+            </div>
+          )}
+        </For>
       </div>
 
       <div style={{ padding: "12px", "border-bottom": "1px solid var(--border)" }}>

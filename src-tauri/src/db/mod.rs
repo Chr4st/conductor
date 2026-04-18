@@ -15,7 +15,7 @@ pub async fn init(app: &AppHandle) -> anyhow::Result<()> {
         .context("failed to get app data dir")?;
     std::fs::create_dir_all(&app_dir)?;
 
-    let db_path = app_dir.join("conductor.db");
+    let db_path = app_dir.join("concerto.db");
     let db_url = format!("sqlite:{}?mode=rwc", db_path.display());
 
     let options = SqliteConnectOptions::from_str(&db_url)?

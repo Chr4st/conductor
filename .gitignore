@@ -6,3 +6,7 @@ src-tauri/target/
 *.db-shm
 .env
 .DS_Store
+.gitnexus
+.claude/
+AGENTS.md
+CLAUDE.md

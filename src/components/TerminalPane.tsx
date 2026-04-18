@@ -1,4 +1,4 @@
-import { Component, createSignal, onMount, onCleanup } from "solid-js";
+import { Component, createSignal, createEffect, onMount, onCleanup } from "solid-js";
 import { listen } from "@tauri-apps/api/event";
 
 interface Props {
@@ -7,23 +7,46 @@ interface Props {
   accentColor: string;
 }
 
+interface StreamPayload {
+  task_id: string;
+  text: string;
+  done: boolean;
+  model?: string;
+  error?: string;
+}
+
 const TerminalPane: Component<Props> = (props) => {
   let containerRef: HTMLDivElement | undefined;
   const [output, setOutput] = createSignal<string>("");
-  const [status, setStatus] = createSignal<"idle" | "streaming" | "done">("idle");
+  const [status, setStatus] = createSignal<"idle" | "streaming" | "done" | "error">("idle");
+  const [errorMsg, setErrorMsg] = createSignal<string | null>(null);
+
+  createEffect(() => {
+    output();
+    if (containerRef) {
+      containerRef.scrollTop = containerRef.scrollHeight;
+    }
+  });
 
   onMount(async () => {
-    // Listen for streaming chunks from this provider
-    const unlisten = await listen<{ text: string; done: boolean }>(
+    const unlisten = await listen<StreamPayload>(
       `stream-${props.provider}`,
       (event) => {
-        if (event.payload.text) {
-          setOutput((prev) => prev + event.payload.text);
+        const { text, done, error } = event.payload;
+
+        if (error) {
+          setErrorMsg(error);
+          setStatus("error");
+          return;
         }
-        if (event.payload.done) {
-          setStatus("done");
-        } else {
+
+        if (text) {
+          setOutput((prev) => prev + text);
           setStatus("streaming");
+        }
+
+        if (done) {
+          setStatus("done");
         }
       }
     );
@@ -60,10 +83,14 @@ const TerminalPane: Component<Props> = (props) => {
           "border-radius": "3px",
           background: status() === "streaming"
             ? props.accentColor + "22"
-            : "var(--bg-tertiary)",
+            : status() === "error"
+              ? "#f5555522"
+              : "var(--bg-tertiary)",
           color: status() === "streaming"
             ? props.accentColor
-            : "var(--text-secondary)",
+            : status() === "error"
+              ? "#f55555"
+              : "var(--text-secondary)",
         }}>
           {status()}
         </span>
@@ -83,7 +110,11 @@ const TerminalPane: Component<Props> = (props) => {
           color: "var(--text-primary)",
         }}
       >
-        {output() || (
+        {errorMsg() ? (
+          <span style={{ color: "#f55555" }}>Error: {errorMsg()}</span>
+        ) : output() ? (
+          output()
+        ) : (
           <span style={{ color: "var(--text-secondary)", "font-style": "italic" }}>
             Waiting for task...
           </span>
