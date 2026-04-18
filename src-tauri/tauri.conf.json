@@ -2,7 +2,7 @@
   "$schema": "https://raw.githubusercontent.com/nicehash/tauri/tauri-v2/crates/tauri-cli/schema.json",
   "productName": "Conductor",
   "version": "0.1.0",
-  "identifier": "dev.conductor.app",
+  "identifier": "dev.conductor.orchestrator",
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:3000",
